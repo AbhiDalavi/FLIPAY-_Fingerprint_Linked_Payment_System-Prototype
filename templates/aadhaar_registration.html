@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadhaar Registration - Fingerprint Payment System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .fingerprint-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .fingerprint-icon {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .navigation {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 14px;
+        }
+        
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🆔 Aadhaar Registration</h1>
+            <p>Register your Aadhaar with fingerprint authentication</p>
+        </div>
+        
+        <div id="messageDiv"></div>
+        
+        <form id="aadhaarForm">
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="dob">Date of Birth *</label>
+                <input type="date" id="dob" name="dob" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Address *</label>
+                <textarea id="address" name="address" placeholder="Enter your complete address" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="mobile">Mobile Number *</label>
+                <input type="tel" id="mobile" name="mobile" placeholder="10-digit mobile number" maxlength="10" required>
+            </div>
+            
+            <button type="submit" class="btn" id="submitBtn">Proceed to Fingerprint Registration</button>
+        </form>
+        
+        <div class="fingerprint-section" id="fingerprintSection">
+            <div class="fingerprint-icon">👆</div>
+            <h3>Ready for Fingerprint Enrollment</h3>
+            <p>Click the button below to start fingerprint enrollment process</p>
+            <button type="button" class="btn" id="enrollBtn">Start Fingerprint Enrollment</button>
+        </div>
+        
+        <div class="navigation">
+            <a href="http://localhost:5002" class="nav-link">🏦 Bank Account Creation</a>
+            <a href="http://localhost:5000" class="nav-link">💳 Payment System</a>
+            <a href="http://localhost:5003" class="nav-link">📊 Database Viewer</a>
+        </div>
+    </div>
+
+    <script>
+        let currentFormData = {};
+
+        document.getElementById('aadhaarForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            currentFormData = Object.fromEntries(formData);
+            
+            // Validate mobile number
+            const mobile = formData.get('mobile');
+            if (!/^\d{10}$/.test(mobile)) {
+                showMessage('Mobile number must be exactly 10 digits', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    document.getElementById('aadhaarForm').style.display = 'none';
+                    document.getElementById('fingerprintSection').style.display = 'block';
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+            }
+        });
+
+        document.getElementById('enrollBtn').addEventListener('click', async function() {
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Enrolling Fingerprint...';
+            
+            const formData = new FormData();
+            Object.keys(currentFormData).forEach(key => {
+                formData.append(key, currentFormData[key]);
+            });
+            
+            try {
+                const response = await fetch('/enroll_fingerprint', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(`${result.message}\n\nYour Aadhaar ID: ${result.aadhaar_id}`, 'success');
+                    document.getElementById('fingerprintSection').innerHTML = `
+                        <div class="fingerprint-icon">✅</div>
+                        <h3>Registration Successful!</h3>
+                        <p><strong>Your Aadhaar ID:</strong> ${result.aadhaar_id}</p>
+                        <p>Please save this ID for creating bank accounts</p>
+                        <a href="http://localhost:5002" class="btn">Create Bank Account</a>
+                    `;
+                } else {
+                    showMessage(result.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Start Fingerprint Enrollment';
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Start Fingerprint Enrollment';
+            }
+        });
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('messageDiv');
+            messageDiv.innerHTML = `<div class="message ${type}">${message.replace(/\n/g, '<br>')}</div>`;
+            messageDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Format mobile number input
+        document.getElementById('mobile').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>

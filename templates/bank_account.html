@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Account Creation - Fingerprint Payment System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .aadhaar-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .aadhaar-info h3 {
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+        
+        .aadhaar-info p {
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .account-type-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .account-type-info h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .account-type-info ul {
+            margin-left: 20px;
+        }
+        
+        .account-type-info li {
+            margin-bottom: 5px;
+            color: #666;
+        }
+        
+        .navigation {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .nav-link {
+            color: #4facfe;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 14px;
+        }
+        
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+        
+        .pin-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Bank Account Creation</h1>
+            <p>Create your bank account using Aadhaar ID</p>
+        </div>
+        
+        <div id="messageDiv"></div>
+        
+        <form id="bankForm">
+            <div class="form-group">
+                <label for="aadhaar_id">Aadhaar ID *</label>
+                <input type="text" id="aadhaar_id" name="aadhaar_id" placeholder="12-digit Aadhaar ID" maxlength="12" required>
+                <br>
+                <br>
+                <button type="button" class="btn btn-secondary" id="verifyBtn">Verify Aadhaar ID</button>
+            </div>
+            
+            <div class="aadhaar-info" id="aadhaarInfo">
+                <h3>✅ Aadhaar Verified</h3>
+                <p><strong>Name:</strong> <span id="aadhaarName"></span></p>
+                <p><strong>Mobile:</strong> <span id="aadhaarMobile"></span></p>
+            </div>
+            
+            <div class="form-group">
+                <label for="bank_name">Select Bank *</label>
+                <select id="bank_name" name="bank_name" required>
+                    <option value="">Choose a Bank</option>
+                    <option value="SBI">State Bank of India (SBI)</option>
+                    <option value="BOI">Bank of India (BOI)</option>
+                    <option value="Federal Bank">Federal Bank</option>
+                    <option value="BOM">Bank of Maharashtra (BOM)</option>
+                    <option value="BOB">Bank of Baroda (BOB)</option>
+                </select>
+            </div>
+            
+            
+            <div class="form-group">
+                <label for="account_type">Account Type *</label>
+                <select id="account_type" name="account_type" required>
+                    <option value="">Select Account Type</option>
+                    <option value="Customer">Customer Account</option>
+                    <option value="Merchant">Merchant Account</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="upi_pin">Create UPI PIN *</label>
+                <input type="password" id="upi_pin" name="upi_pin" placeholder="4-digit UPI PIN" maxlength="4" required>
+                <div class="pin-info">Enter a secure 4-digit PIN for transactions</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_pin">Confirm UPI PIN *</label>
+                <input type="password" id="confirm_pin" name="confirm_pin" placeholder="Re-enter 4-digit PIN" maxlength="4" required>
+            </div>
+            
+            <button type="submit" class="btn" id="submitBtn" disabled>Create Bank Account</button>
+        </form>
+        </div>
+        <div class="navigation">
+            <a href="http://localhost:5001" class="nav-link">🆔 Aadhaar Registration</a>
+            <a href="http://localhost:5000" class="nav-link">💳 Payment System</a>
+            <a href="http://localhost:5003" class="nav-link">📊 Database Viewer</a>
+        </div>
+    </div>
+
+    <script>
+        let aadhaarVerified = false;
+
+        document.getElementById('verifyBtn').addEventListener('click', async function() {
+            const aadhaarId = document.getElementById('aadhaar_id').value.trim();
+            
+            if (!aadhaarId) {
+                showMessage('Please enter Aadhaar ID', 'error');
+                return;
+            }
+            
+            if (!/^\d{12}$/.test(aadhaarId)) {
+                showMessage('Aadhaar ID must be exactly 12 digits', 'error');
+                return;
+            }
+            
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Verifying...';
+            
+            try {
+                const formData = new FormData();
+                formData.append('aadhaar_id', aadhaarId);
+                
+                const response = await fetch('/verify_aadhaar', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    document.getElementById('aadhaarName').textContent = result.name;
+                    document.getElementById('aadhaarMobile').textContent = result.mobile;
+                    document.getElementById('aadhaarInfo').style.display = 'block';
+                    aadhaarVerified = true;
+                    document.getElementById('submitBtn').disabled = false;
+                    btn.textContent = '✅ Verified';
+                } else {
+                    showMessage(result.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Verify Aadhaar ID';
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Verify Aadhaar ID';
+            }
+        });
+
+        document.getElementById('bankForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!aadhaarVerified) {
+                showMessage('Please verify Aadhaar ID first', 'error');
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const upiPin = formData.get('upi_pin');
+            const confirmPin = formData.get('confirm_pin');
+            
+            // Validate UPI PIN
+            if (!/^\d{4}$/.test(upiPin)) {
+                showMessage('UPI PIN must be exactly 4 digits', 'error');
+                return;
+            }
+            
+            if (upiPin !== confirmPin) {
+                showMessage('UPI PIN and confirmation do not match', 'error');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+            
+            try {
+                const response = await fetch('/create_account', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(`${result.message}\n\nAccount Number: ${result.account_number}\nInitial Balance: ₹${result.initial_balance}`, 'success');
+                    
+                    // Reset form
+                    this.reset();
+                    document.getElementById('aadhaarInfo').style.display = 'none';
+                    aadhaarVerified = false;
+                    document.getElementById('verifyBtn').disabled = false;
+                    document.getElementById('verifyBtn').textContent = 'Verify Aadhaar ID';
+                    
+                    // Show success page
+                    setTimeout(() => {
+                        document.querySelector('.container').innerHTML = `
+                            <div class="header">
+                                <h1>✅ Account Created Successfully!</h1>
+                                <p>Your bank account has been created</p>
+                            </div>
+                            <div class="message success">
+                                <h3>Account Details</h3>
+                                <p><strong>Account Number:</strong> ${result.account_number}</p>
+                                <p><strong>Account Type:</strong> ${formData.get('account_type')}</p>
+                                <p><strong>Initial Balance:</strong> ₹${result.initial_balance}</p>
+                            </div>
+                            <a href="http://localhost:5000" class="btn">Start Making Payments</a>
+                            <div class="navigation">
+                                <a href="http://localhost:5001" class="nav-link">🆔 Aadhaar Registration</a>
+                                <a href="http://localhost:5002" class="nav-link">🏦 Create Another Account</a>
+                                <a href="http://localhost:5003" class="nav-link">📊 Database Viewer</a>
+                            </div>
+                        `;
+                    }, 2000);
+                    
+                } else {
+                    showMessage(result.message, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Create Bank Account';
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Bank Account';
+            }
+        });
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('messageDiv');
+            messageDiv.innerHTML = `<div class="message ${type}">${message.replace(/\n/g, '<br>')}</div>`;
+            messageDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Format number inputs
+        document.getElementById('aadhaar_id').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        document.getElementById('upi_pin').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        document.getElementById('confirm_pin').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Reset verification when Aadhaar ID changes
+        document.getElementById('aadhaar_id').addEventListener('input', function() {
+            if (aadhaarVerified) {
+                aadhaarVerified = false;
+                document.getElementById('aadhaarInfo').style.display = 'none';
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('verifyBtn').disabled = false;
+                document.getElementById('verifyBtn').textContent = 'Verify Aadhaar ID';
+            }
+        });
+    </script>
+</body>
+</html>
